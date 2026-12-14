@@ -621,8 +621,8 @@
 
     .hero-headline {
       margin: 0 0 clamp(16px, 1.6vw, 22px);
-      font-family: var(--font-serif);
-      font-weight: 700;
+      font-family: var(--font-display);
+      font-weight: 400;
       font-size: clamp(1.9rem, 4.2vw, 2.75rem);
       line-height: 1.2;
       color: var(--ink-dark);
@@ -1246,14 +1246,17 @@
       min-height: 172px;
     }
 
-    .kit-visual svg {
+    .kit-visual svg,
+    .kit-visual img {
       width: 100%;
       max-width: 268px;
       height: auto;
+      object-fit: contain;
       transition: transform 0.28s ease;
     }
 
-    .kit-card:hover .kit-visual svg {
+    .kit-card:hover .kit-visual svg,
+    .kit-card:hover .kit-visual img {
       transform: scale(1.04);
     }
 
@@ -1763,6 +1766,446 @@
       }
     }
 
+    /* ==========================================================================
+       Carrinho de Compras (drawer lateral)
+       ========================================================================== */
+    body.no-scroll {
+      overflow: hidden;
+    }
+
+    .cart-toggle {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      background: var(--cream-soft);
+      color: var(--green-nature);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cart-toggle:hover,
+    .cart-toggle:focus-visible {
+      background: var(--green-nature);
+      border-color: var(--green-nature);
+      color: var(--cream);
+    }
+
+    .cart-toggle svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--red-tropical);
+      color: var(--cream);
+      border: 2px solid var(--cream);
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.66rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cart-count[hidden] {
+      display: none;
+    }
+
+    .cart-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(38, 22, 13, 0.55);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .cart-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 130;
+      width: min(420px, 100vw);
+      display: flex;
+      flex-direction: column;
+      background: #FFF8E6;
+      box-shadow: -18px 0 44px rgba(38, 22, 13, 0.28);
+      transform: translateX(105%);
+      visibility: hidden;
+      transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1), visibility 0.32s ease;
+    }
+
+    .cart-drawer.open {
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    .cart-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px 16px;
+      border-bottom: 1.5px solid rgba(212, 160, 23, 0.55);
+      background: linear-gradient(180deg, #FFF3D9 0%, #FFF8E6 100%);
+    }
+
+    .cart-drawer-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.9rem;
+      line-height: 1.1;
+      color: var(--green-nature);
+    }
+
+    .cart-drawer-close {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: var(--cream-soft);
+      color: var(--ink-dark);
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cart-drawer-close:hover {
+      background: var(--gold);
+      color: var(--cream);
+    }
+
+    .cart-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #FFFDF7;
+      border: 1.5px solid #EBC078;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(78, 48, 15, 0.06);
+    }
+
+    .cart-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cart-item-name {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.3;
+      color: var(--green-nature);
+    }
+
+    .cart-item-meta {
+      margin: 3px 0 0;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      color: #6B5540;
+    }
+
+    .cart-item-total {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--red-tropical);
+      white-space: nowrap;
+    }
+
+    .cart-item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border: 1.5px solid #E5C087;
+      border-radius: 999px;
+      background: #FFF9E9;
+    }
+
+    .qty-stepper button {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--green-nature);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-stepper button:hover {
+      background: var(--green-nature);
+      color: var(--cream);
+    }
+
+    .qty-stepper button:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .qty-value {
+      min-width: 26px;
+      text-align: center;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--ink-dark);
+    }
+
+    .cart-item-remove {
+      border: 0;
+      background: transparent;
+      padding: 6px 4px;
+      color: #9B3A2E;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .cart-item-remove:hover {
+      color: var(--red-tropical);
+      text-decoration: underline;
+    }
+
+    .cart-empty {
+      margin: auto;
+      padding: 32px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cart-empty svg {
+      width: 52px;
+      height: 52px;
+      color: #D9A21B;
+    }
+
+    .cart-empty-title {
+      margin: 4px 0 0;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--green-nature);
+    }
+
+    .cart-empty-text {
+      margin: 0 0 10px;
+      max-width: 260px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #6B5540;
+    }
+
+    .cart-drawer-footer {
+      padding: 16px 22px 22px;
+      border-top: 1.5px solid rgba(212, 160, 23, 0.55);
+      background: #FFF3D9;
+    }
+
+    .cart-drawer-footer[hidden] {
+      display: none;
+    }
+
+    .cart-total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .cart-total-row span {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--green-nature);
+    }
+
+    .cart-total-row strong {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: var(--red-tropical);
+    }
+
+    .cart-note {
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #6B5540;
+    }
+
+    .cart-checkout-btn {
+      width: 100%;
+    }
+
+    .cart-continue-link {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 6px;
+      border: 0;
+      background: transparent;
+      text-align: center;
+      color: var(--green-nature);
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .cart-continue-link:hover {
+      text-decoration: underline;
+    }
+
+    .cart-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      z-index: 200;
+      max-width: min(92vw, 440px);
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: #0B5A16;
+      border: 1.5px solid #D9A21B;
+      color: var(--cream);
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 14px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 12px 30px rgba(38, 22, 13, 0.3);
+    }
+
+    .cart-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-empty[hidden],
+    .checkout-summary[hidden],
+    .form-field[hidden] {
+      display: none;
+    }
+
+    @keyframes cartBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    .cart-count.bump {
+      animation: cartBump 0.36s ease;
+    }
+
+    /* Resumo da encomenda no modal de checkout */
+    .checkout-summary {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: #FFFDF7;
+      border: 1.5px solid #EBC078;
+      border-radius: 14px;
+    }
+
+    .checkout-summary-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      color: var(--ink-dark);
+      border-bottom: 1px dashed rgba(212, 160, 23, 0.4);
+    }
+
+    .checkout-summary-item:last-of-type {
+      border-bottom: 0;
+    }
+
+    .checkout-summary-item span:last-child {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .checkout-summary-total {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1.5px solid #EBC078;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--red-tropical);
+    }
+
     /* Modal simples e leve de Encomenda */
     .modal-backdrop {
       position: fixed;
@@ -1916,10 +2359,22 @@
       <div class="header-actions">
         <button
           type="button"
-          class="btn btn-primary btn-sm header-cta js-open-order"
-          data-item="Caixinha Tropical (6 biscoitos)"
+          class="btn btn-primary btn-sm header-cta js-open-cart"
         >
           Encomendar
+        </button>
+
+        <button
+          type="button"
+          class="cart-toggle js-open-cart"
+          aria-label="Abrir carrinho de compras"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1.6"/>
+            <circle cx="19" cy="21" r="1.6"/>
+            <path d="M2.5 3h2.2l2.4 12.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6l1.4-7.2H6"/>
+          </svg>
+          <span class="cart-count" id="cartCount" hidden>0</span>
         </button>
 
         <button
@@ -1950,11 +2405,10 @@
         <li>
           <button
             type="button"
-            class="btn btn-primary js-open-order"
-            data-item="Caixinha Tropical (6 biscoitos)"
+            class="btn btn-primary js-open-cart"
             style="width: 100%; margin-top: 6px;"
           >
-            Encomendar agora
+            Ver meu carrinho
           </button>
         </li>
       </ul>
@@ -2013,6 +2467,8 @@
               type="button"
               class="btn btn-primary js-open-order"
               data-item="Caixinha Tropical (6 biscoitos)"
+              data-price="34.90"
+              data-meta="1 caixinha · 6 biscoitos"
             >
               Quero minha caixinha
             </button>
@@ -2233,6 +2689,135 @@
     </section>
 
     <!-- ======================================================================
+         KITS PARA PRESENTEAR
+         ====================================================================== -->
+    <section class="section section--rose" id="kits">
+      <!-- Símbolo reutilizável da caixinha -->
+      <svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+        <defs>
+          <g id="kitBox">
+            <ellipse cx="110" cy="163" rx="68" ry="10" fill="rgba(38, 22, 13, 0.12)" />
+            <rect x="47" y="63" width="126" height="86" rx="10" fill="#FFF6DC" stroke="#D4A017" stroke-width="2.5" />
+            <line x1="57" y1="71" x2="57" y2="141" stroke="#E8C55A" stroke-width="2" stroke-linecap="round" />
+            <line x1="163" y1="71" x2="163" y2="141" stroke="#E8C55A" stroke-width="2" stroke-linecap="round" />
+            <rect x="73" y="80" width="74" height="52" rx="10" fill="#FFFDF7" stroke="#D08784" stroke-width="2" />
+            <path d="M86,90 L88.9,96.1 L95.5,96.9 L90.6,101.7 L91.9,108.1 L86,105 L80.1,108.1 L81.4,101.7 L76.5,96.9 L83.1,96.1 Z" fill="#E0A75E" stroke="#B87B32" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M132,86 L139.5,97 L135.5,97 L141.5,105.5 L122.5,105.5 L128.5,97 L124.5,97 Z" fill="#0B6118" stroke="#B87B32" stroke-width="1.2" stroke-linejoin="round" />
+            <rect x="129" y="105" width="6" height="5" rx="1.5" fill="#B87B32" />
+            <circle cx="92" cy="122" r="7" fill="#E0A75E" stroke="#B87B32" stroke-width="1.2" />
+            <circle cx="92" cy="122" r="3.6" fill="#FFF6DC" />
+            <circle cx="110" cy="108" r="13" fill="#D4A017" stroke="#FFF6DC" stroke-width="2.5" />
+            <circle cx="110" cy="108" r="7" fill="none" stroke="#FFF6DC" stroke-width="1.5" stroke-dasharray="2 2" />
+            <rect x="40" y="47" width="140" height="24" rx="8" fill="#FFFBF0" stroke="#D4A017" stroke-width="2.5" />
+            <path d="M110,47 C97,34 80,37 82,48 C84,57 99,53 110,50 Z" fill="#B0141E" />
+            <path d="M110,47 C123,34 140,37 138,48 C136,57 121,53 110,50 Z" fill="#B0141E" />
+            <circle cx="110" cy="48" r="5.5" fill="#8C0E16" />
+          </g>
+        </defs>
+      </svg>
+
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="cloud-plaque section-header-plaque">
+            <div class="title-with-gold-lines">
+              <h2 class="section-title">Kits para Presentear</h2>
+            </div>
+            <p class="section-subtitle">Caixinhas prontas, do mimo individual à celebração completa</p>
+          </div>
+          <p class="section-lead">
+            Cada kit reúne nossas caixinhas artesanais com cartão e embalagem pronta para presente — escolha o tamanho da sua celebração.
+          </p>
+        </div>
+
+        <div class="kits-grid">
+          <!-- Kit 1: Caixinha Tropical -->
+          <article class="kit-card reveal">
+            <div class="kit-visual">
+              <span class="kit-badge">Mais pedida</span>
+              <img
+                src="public/kit1.png"
+                alt="Uma caixinha Doce Verão com janela transparente e biscoitos natalinos"
+                loading="lazy"
+              />
+            </div>
+            <h3 class="kit-title">Caixinha Tropical</h3>
+            <p class="kit-desc">O clássico da Doce Verão: uma caixinha com os cinco formatos natalinos e um mimo surpresa.</p>
+            <ul class="kit-list">
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>6 biscoitos artesanais</span></li>
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>Cartão com mensagem</span></li>
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>Embalagem pronta para presente</span></li>
+            </ul>
+            <div class="kit-footer">
+              <div class="kit-price">R$ 34,90 <small>1 caixinha · 6 biscoitos</small></div>
+              <button type="button" class="btn btn-primary btn-sm js-open-order" data-item="Caixinha Tropical (6 biscoitos) — R$ 34,90">
+                Pedir
+              </button>
+            </div>
+          </article>
+
+          <!-- Kit 2: Duo Presente -->
+          <article class="kit-card kit-card--featured reveal">
+            <div class="kit-visual">
+              <span class="kit-badge kit-badge--gold">Economize R$ 4,90</span>
+              <img
+                src="public/kit2.png"
+                alt="Duas caixinhas Doce Verão com biscoitos natalinos"
+                loading="lazy"
+              />
+            </div>
+            <h3 class="kit-title">Kit Duo Presente</h3>
+            <p class="kit-desc">Duas caixinhas iguais para presentear duas pessoas queridas — ou uma só, com o dobro de carinho.</p>
+            <ul class="kit-list">
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>12 biscoitos artesanais</span></li>
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>2 cartões com mensagem</span></li>
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>Fita dourada nos dois kits</span></li>
+            </ul>
+            <div class="kit-footer">
+              <div class="kit-price">R$ 64,90 <small>2 caixinhas · 12 biscoitos</small></div>
+              <button type="button" class="btn btn-primary btn-sm js-open-order" data-item="Kit Duo Presente (2 caixinhas · 12 biscoitos) — R$ 64,90">
+                Pedir
+              </button>
+            </div>
+          </article>
+
+          <!-- Kit 3: Celebração -->
+          <article class="kit-card reveal">
+            <div class="kit-visual">
+              <span class="kit-badge kit-badge--gold">Presente completo</span>
+              <img
+                src="public/kit3.png"
+                alt="Três caixinhas Doce Verão para a mesa de Natal"
+                loading="lazy"
+              />
+            </div>
+            <h3 class="kit-title">Kit Celebração</h3>
+            <p class="kit-desc">A mesa de Natal completa: três caixinhas para dividir entre a família, os amigos e a sobremesa.</p>
+            <ul class="kit-list">
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>18 biscoitos artesanais</span></li>
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>3 cartões personalizados</span></li>
+              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>Embalagem e fita dourada</span></li>
+            </ul>
+            <div class="kit-footer">
+              <div class="kit-price">R$ 94,90 <small>3 caixinhas · 18 biscoitos</small></div>
+              <button type="button" class="btn btn-primary btn-sm js-open-order" data-item="Kit Celebração (3 caixinhas · 18 biscoitos) — R$ 94,90">
+                Pedir
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <p class="kits-note reveal">
+          Quer um kit personalizado para empresas, padrinhos ou festas?
+          <a
+            href="https://wa.me/5551999990000?text=Ol%C3%A1%20Doce%20Ver%C3%A3o!%20Gostaria%20de%20montar%20um%20kit%20personalizado%20de%20caixinhas."
+            target="_blank"
+            rel="noopener noreferrer"
+          >Fale com a gente no WhatsApp</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
          4. A CAIXINHA (Sobre Mármore Claro)
          ====================================================================== -->
     <section class="section section--cream" id="a-caixinha">
@@ -2381,53 +2966,17 @@
         </div>
 
         <div class="story-grid">
-          <!-- Ilustração simbólica da marca -->
-          <div class="cloud-plaque reveal" style="padding: 24px;">
-            <svg
-              viewBox="0 0 420 320"
-              role="img"
-              aria-label="Símbolos da Doce Verão: coqueiro e flores tropicais representando o Brasil, e biscoitos amanteigados representando a essência da confeitaria"
-            >
-              <rect x="10" y="10" width="400" height="300" rx="26" fill="#FFFBF0" stroke="#D4A017" stroke-width="1.5" stroke-dasharray="6 4"/>
-              <!-- Metade Tropical -->
-              <g transform="translate(36, 36)">
-                <circle cx="78" cy="116" r="68" fill="#D08784" opacity="0.28"/>
-                <path d="M72,188 C68,145 78,98 92,62 L103,65 C92,102 84,146 88,188 Z" fill="#B87B32"/>
-                <path d="M96,62 C64,34 26,42 8,66 C42,56 70,56 94,68 Z" fill="#0B6118"/>
-                <path d="M98,62 C126,34 166,42 182,68 C148,56 122,58 98,68 Z" fill="#0B6118"/>
-                <path d="M96,60 C82,26 56,14 34,18 C60,30 80,44 94,62 Z" fill="#074511"/>
-                <path d="M98,60 C114,26 140,16 160,22 C134,32 114,46 100,62 Z" fill="#074511"/>
-                <!-- Hibisco e Plumeria -->
-                <g transform="translate(106, 134)">
-                  <circle cx="16" cy="10" r="10" fill="#B0141E"/>
-                  <circle cx="26" cy="18" r="10" fill="#C91B26"/>
-                  <circle cx="22" cy="29" r="10" fill="#B0141E"/>
-                  <circle cx="10" cy="29" r="10" fill="#C91B26"/>
-                  <circle cx="6" cy="18" r="10" fill="#B0141E"/>
-                  <circle cx="16" cy="20" r="4" fill="#FFE066"/>
-                </g>
-                <text x="80" y="218" text-anchor="middle" font-family="Merriweather, serif" font-weight="700" font-style="italic" font-size="14" fill="#0B6118">
-                  O Tropical
-                </text>
-              </g>
-
-              <!-- Sinal de "+" dourado -->
-              <circle cx="210" cy="148" r="18" fill="#FFF6DC" stroke="#D4A017" stroke-width="2"/>
-              <path d="M210,139 L210,157 M201,148 L219,148" stroke="#B0141E" stroke-width="3" stroke-linecap="round"/>
-
-              <!-- Metade Biscoito -->
-              <g transform="translate(230, 36)">
-                <circle cx="78" cy="116" r="68" fill="#E0A75E" opacity="0.22"/>
-                <g transform="translate(32, 62)">
-                  <path d="M46,4 L58,29 L86,32 L65,51 L71,79 L46,64 L21,79 L27,51 L6,32 L34,29 Z" fill="#E0A75E" stroke="#B87B32" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M46,16 L54,34 L73,36 L59,48 L63,67 L46,57 L29,67 L33,48 L19,36 L38,34 Z" fill="#FFF6DC"/>
-                  <circle cx="46" cy="44" r="6" fill="#0B6118"/>
-                </g>
-                <text x="78" y="218" text-anchor="middle" font-family="Merriweather, serif" font-weight="700" font-style="italic" font-size="14" fill="#B0141E">
-                  A Essência
-                </text>
-              </g>
-            </svg>
+          <!-- Vídeo da marca -->
+          <div class="cloud-plaque reveal" style="padding: 16px;">
+            <video
+              id="storyVideo"
+              src="public/video1.mp4"
+              autoplay
+              muted
+              playsinline
+              style="width: 100%; height: auto; display: block; border-radius: 22px; object-fit: cover;"
+              aria-label="Vídeo da Doce Verão mostrando os biscoitos artesanais"
+            ></video>
           </div>
 
           <div class="reveal">
@@ -2629,132 +3178,6 @@
     </section>
 
     <!-- ======================================================================
-         9. KITS PARA PRESENTEAR
-         ====================================================================== -->
-    <section class="section section--rose" id="kits">
-      <!-- Símbolo reutilizável da caixinha -->
-      <svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
-        <defs>
-          <g id="kitBox">
-            <ellipse cx="110" cy="163" rx="68" ry="10" fill="rgba(38, 22, 13, 0.12)" />
-            <rect x="47" y="63" width="126" height="86" rx="10" fill="#FFF6DC" stroke="#D4A017" stroke-width="2.5" />
-            <line x1="57" y1="71" x2="57" y2="141" stroke="#E8C55A" stroke-width="2" stroke-linecap="round" />
-            <line x1="163" y1="71" x2="163" y2="141" stroke="#E8C55A" stroke-width="2" stroke-linecap="round" />
-            <rect x="73" y="80" width="74" height="52" rx="10" fill="#FFFDF7" stroke="#D08784" stroke-width="2" />
-            <path d="M86,90 L88.9,96.1 L95.5,96.9 L90.6,101.7 L91.9,108.1 L86,105 L80.1,108.1 L81.4,101.7 L76.5,96.9 L83.1,96.1 Z" fill="#E0A75E" stroke="#B87B32" stroke-width="1.2" stroke-linejoin="round" />
-            <path d="M132,86 L139.5,97 L135.5,97 L141.5,105.5 L122.5,105.5 L128.5,97 L124.5,97 Z" fill="#0B6118" stroke="#B87B32" stroke-width="1.2" stroke-linejoin="round" />
-            <rect x="129" y="105" width="6" height="5" rx="1.5" fill="#B87B32" />
-            <circle cx="92" cy="122" r="7" fill="#E0A75E" stroke="#B87B32" stroke-width="1.2" />
-            <circle cx="92" cy="122" r="3.6" fill="#FFF6DC" />
-            <circle cx="110" cy="108" r="13" fill="#D4A017" stroke="#FFF6DC" stroke-width="2.5" />
-            <circle cx="110" cy="108" r="7" fill="none" stroke="#FFF6DC" stroke-width="1.5" stroke-dasharray="2 2" />
-            <rect x="40" y="47" width="140" height="24" rx="8" fill="#FFFBF0" stroke="#D4A017" stroke-width="2.5" />
-            <path d="M110,47 C97,34 80,37 82,48 C84,57 99,53 110,50 Z" fill="#B0141E" />
-            <path d="M110,47 C123,34 140,37 138,48 C136,57 121,53 110,50 Z" fill="#B0141E" />
-            <circle cx="110" cy="48" r="5.5" fill="#8C0E16" />
-          </g>
-        </defs>
-      </svg>
-
-      <div class="container">
-        <div class="section-header reveal">
-          <div class="cloud-plaque section-header-plaque">
-            <div class="title-with-gold-lines">
-              <h2 class="section-title">Kits para Presentear</h2>
-            </div>
-            <p class="section-subtitle">Caixinhas prontas, do mimo individual à celebração completa</p>
-          </div>
-          <p class="section-lead">
-            Cada kit reúne nossas caixinhas artesanais com cartão e embalagem pronta para presente — escolha o tamanho da sua celebração.
-          </p>
-        </div>
-
-        <div class="kits-grid">
-          <!-- Kit 1: Caixinha Tropical -->
-          <article class="kit-card reveal">
-            <div class="kit-visual">
-              <span class="kit-badge">Mais pedida</span>
-              <svg viewBox="0 0 220 180" role="img" aria-label="Uma caixinha Doce Verão com janela transparente e biscoitos natalinos">
-                <use href="#kitBox"></use>
-              </svg>
-            </div>
-            <h3 class="kit-title">Caixinha Tropical</h3>
-            <p class="kit-desc">O clássico da Doce Verão: uma caixinha com os cinco formatos natalinos e um mimo surpresa.</p>
-            <ul class="kit-list">
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>6 biscoitos artesanais</span></li>
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>Cartão com mensagem</span></li>
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>Embalagem pronta para presente</span></li>
-            </ul>
-            <div class="kit-footer">
-              <div class="kit-price">R$ 34,90 <small>1 caixinha · 6 biscoitos</small></div>
-              <button type="button" class="btn btn-primary btn-sm js-open-order" data-item="Caixinha Tropical (6 biscoitos) — R$ 34,90">
-                Pedir
-              </button>
-            </div>
-          </article>
-
-          <!-- Kit 2: Duo Presente -->
-          <article class="kit-card kit-card--featured reveal">
-            <div class="kit-visual">
-              <span class="kit-badge kit-badge--gold">Economize R$ 4,90</span>
-              <svg viewBox="0 0 220 180" role="img" aria-label="Duas caixinhas Doce Verão com biscoitos natalinos">
-                <use href="#kitBox" transform="translate(72, 10) scale(0.78)"></use>
-                <use href="#kitBox" transform="translate(14, 44) scale(0.78)"></use>
-              </svg>
-            </div>
-            <h3 class="kit-title">Kit Duo Presente</h3>
-            <p class="kit-desc">Duas caixinhas iguais para presentear duas pessoas queridas — ou uma só, com o dobro de carinho.</p>
-            <ul class="kit-list">
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>12 biscoitos artesanais</span></li>
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>2 cartões com mensagem</span></li>
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>Fita dourada nos dois kits</span></li>
-            </ul>
-            <div class="kit-footer">
-              <div class="kit-price">R$ 64,90 <small>2 caixinhas · 12 biscoitos</small></div>
-              <button type="button" class="btn btn-primary btn-sm js-open-order" data-item="Kit Duo Presente (2 caixinhas · 12 biscoitos) — R$ 64,90">
-                Pedir
-              </button>
-            </div>
-          </article>
-
-          <!-- Kit 3: Celebração -->
-          <article class="kit-card reveal">
-            <div class="kit-visual">
-              <span class="kit-badge kit-badge--gold">Presente completo</span>
-              <svg viewBox="0 0 220 180" role="img" aria-label="Três caixinhas Doce Verão para a mesa de Natal">
-                <use href="#kitBox" transform="translate(0, 4) scale(0.66)"></use>
-                <use href="#kitBox" transform="translate(100, 4) scale(0.66)"></use>
-                <use href="#kitBox" transform="translate(48, 44) scale(0.78)"></use>
-              </svg>
-            </div>
-            <h3 class="kit-title">Kit Celebração</h3>
-            <p class="kit-desc">A mesa de Natal completa: três caixinhas para dividir entre a família, os amigos e a sobremesa.</p>
-            <ul class="kit-list">
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>18 biscoitos artesanais</span></li>
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>3 cartões personalizados</span></li>
-              <li><span class="box-check-dot" aria-hidden="true">✓</span><span>Embalagem e fita dourada</span></li>
-            </ul>
-            <div class="kit-footer">
-              <div class="kit-price">R$ 94,90 <small>3 caixinhas · 18 biscoitos</small></div>
-              <button type="button" class="btn btn-primary btn-sm js-open-order" data-item="Kit Celebração (3 caixinhas · 18 biscoitos) — R$ 94,90">
-                Pedir
-              </button>
-            </div>
-          </article>
-        </div>
-
-        <p class="kits-note reveal">
-          Quer um kit personalizado para empresas, padrinhos ou festas?
-          <a
-            href="https://wa.me/5551999990000?text=Ol%C3%A1%20Doce%20Ver%C3%A3o!%20Gostaria%20de%20montar%20um%20kit%20personalizado%20de%20caixinhas."
-            target="_blank"
-            rel="noopener noreferrer"
-          >Fale com a gente no WhatsApp</a>.
-        </p>
-      </div>
-    </section>
-
-    <!-- ======================================================================
          10. CTA FINAL (Faixa Vermelha)
          ====================================================================== -->
     <section class="final-cta" aria-labelledby="finalCtaTitle">
@@ -2888,6 +3311,53 @@
     <span class="whatsapp-float-label">Pedir no WhatsApp</span>
   </a>
 
+  <!-- ========================================================================
+       Carrinho de compras (drawer lateral)
+       ======================================================================== -->
+  <div class="cart-backdrop" id="cartBackdrop" aria-hidden="true"></div>
+
+  <aside
+    class="cart-drawer"
+    id="cartDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cartDrawerTitle"
+  >
+    <div class="cart-drawer-header">
+      <h2 class="cart-drawer-title" id="cartDrawerTitle">Seu Carrinho</h2>
+      <button type="button" class="cart-drawer-close" id="closeCartDrawer" aria-label="Fechar carrinho">×</button>
+    </div>
+
+    <div class="cart-drawer-body" id="cartDrawerBody">
+      <div class="cart-empty" id="cartEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1.6"/>
+          <circle cx="19" cy="21" r="1.6"/>
+          <path d="M2.5 3h2.2l2.4 12.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6l1.4-7.2H6"/>
+        </svg>
+        <p class="cart-empty-title">Seu carrinho está vazio</p>
+        <p class="cart-empty-text">Escolha seus biscoitos favoritos e monte uma encomenda com quantos sabores quiser.</p>
+        <button type="button" class="btn btn-primary btn-sm" id="cartEmptyCta">Ver os biscoitos</button>
+      </div>
+
+      <div class="cart-items" id="cartItems"></div>
+    </div>
+
+    <div class="cart-drawer-footer" id="cartDrawerFooter" hidden>
+      <div class="cart-total-row">
+        <span>Total</span>
+        <strong id="cartTotal">R$ 0,00</strong>
+      </div>
+      <p class="cart-note">Frete e forma de entrega combinados no WhatsApp 💛</p>
+      <button type="button" class="btn btn-primary cart-checkout-btn" id="cartCheckoutBtn">
+        Finalizar encomenda
+      </button>
+      <button type="button" class="cart-continue-link" id="cartContinueBtn">Continuar comprando</button>
+    </div>
+  </aside>
+
+  <div class="cart-toast" id="cartToast" role="status" aria-live="polite"></div>
+
   <!-- Modal leve para Encomenda Rápida via WhatsApp -->
   <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
     <div class="cloud-plaque modal-dialog">
@@ -2900,12 +3370,14 @@
       </p>
 
       <form id="orderForm">
+        <div class="checkout-summary" id="checkoutSummary" hidden aria-label="Itens da encomenda"></div>
+
         <div class="form-field">
           <label for="orderName">Seu nome</label>
           <input id="orderName" type="text" placeholder="Ex.: Pérola" required />
         </div>
 
-        <div class="form-field">
+        <div class="form-field" id="orderProductField">
           <label for="orderProduct">O que você quer encomendar?</label>
           <select id="orderProduct">
             <option value="Caixinha Tropical (6 biscoitos) — R$ 34,90">Caixinha Tropical (6 biscoitos) — R$ 34,90</option>
@@ -2920,7 +3392,7 @@
           </select>
         </div>
 
-        <div class="form-field">
+        <div class="form-field" id="orderQtyField">
           <label for="orderQty">Quantidade</label>
           <input id="orderQty" type="number" min="1" max="50" value="1" required />
         </div>
@@ -3286,35 +3758,303 @@
       }
 
       /* ----------------------------------------------------------------------
-         Modal de Encomenda (abre WhatsApp com mensagem pronta)
+         Carrinho de Compras
+         ---------------------------------------------------------------------- */
+      const CART_STORAGE_KEY = 'doceVeraoCart';
+      const cartBackdrop = document.getElementById('cartBackdrop');
+      const cartDrawer = document.getElementById('cartDrawer');
+      const cartItemsEl = document.getElementById('cartItems');
+      const cartEmptyEl = document.getElementById('cartEmpty');
+      const cartFooterEl = document.getElementById('cartDrawerFooter');
+      const cartTotalEl = document.getElementById('cartTotal');
+      const cartCountEl = document.getElementById('cartCount');
+      const cartToast = document.getElementById('cartToast');
+
+      const DEFAULT_PRICES = {
+        'Caixinha Tropical (6 biscoitos)': 34.9
+      };
+
+      let cart = loadCart();
+      let toastTimer = null;
+
+      function loadCart() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(CART_STORAGE_KEY));
+          if (!Array.isArray(stored)) return [];
+          return stored
+            .filter(function (item) {
+              return item && typeof item.name === 'string' && Number(item.price) >= 0 && Number(item.qty) > 0;
+            })
+            .map(function (item) {
+              return {
+                name: item.name,
+                price: Number(item.price),
+                meta: typeof item.meta === 'string' ? item.meta : '',
+                qty: Math.max(1, Math.floor(Number(item.qty)))
+              };
+            });
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveCart() {
+        try {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        } catch (err) {
+          /* modo privado/bloqueado: o carrinho continua funcionando na sessão */
+        }
+      }
+
+      function formatBRL(value) {
+        return 'R$ ' + value.toFixed(2).replace('.', ',');
+      }
+
+      function parsePrice(text) {
+        if (!text) return 0;
+        const match = text.match(/R\$\s*([\d.]+),(\d{2})/);
+        if (!match) return 0;
+        return parseFloat(match[1].replace(/\./g, '') + '.' + match[2]) || 0;
+      }
+
+      function cartTotals() {
+        return cart.reduce(function (acc, item) {
+          acc.qty += item.qty;
+          acc.price += item.price * item.qty;
+          return acc;
+        }, { qty: 0, price: 0 });
+      }
+
+      function resolveProduct(btn) {
+        const card = btn.closest('.cookie-card');
+        const kit = btn.closest('.kit-card');
+        const name = (btn.getAttribute('data-item') || '').trim();
+        let price = 0;
+        let meta = '';
+
+        if (card) {
+          price = parsePrice(card.querySelector('.cookie-price') ? card.querySelector('.cookie-price').textContent : '');
+          const unitEl = card.querySelector('.cookie-price small');
+          meta = unitEl ? unitEl.textContent.trim() : '';
+        } else if (kit) {
+          price = parsePrice(kit.querySelector('.kit-price') ? kit.querySelector('.kit-price').textContent : '');
+          const unitEl = kit.querySelector('.kit-price small');
+          meta = unitEl ? unitEl.textContent.trim() : '';
+        }
+
+        if (!price) {
+          price = parsePrice(btn.getAttribute('data-price') || btn.getAttribute('data-item'));
+        }
+        if (!price) {
+          price = DEFAULT_PRICES[name] || 0;
+        }
+        if (!meta) {
+          meta = btn.getAttribute('data-meta') || '';
+        }
+
+        return { name: name, price: price, meta: meta };
+      }
+
+      function showCartToast(message) {
+        if (!cartToast) return;
+        cartToast.textContent = message;
+        cartToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          cartToast.classList.remove('show');
+        }, 2600);
+      }
+
+      function updateCartBadge(bump) {
+        if (!cartCountEl) return;
+        const total = cartTotals().qty;
+        cartCountEl.textContent = String(total);
+        cartCountEl.hidden = total === 0;
+        if (bump && total > 0) {
+          cartCountEl.classList.remove('bump');
+          void cartCountEl.offsetWidth;
+          cartCountEl.classList.add('bump');
+        }
+      }
+
+      function renderCart() {
+        if (!cartItemsEl) return;
+        const totals = cartTotals();
+
+        if (!cart.length) {
+          cartItemsEl.innerHTML = '';
+          if (cartEmptyEl) cartEmptyEl.hidden = false;
+          if (cartFooterEl) cartFooterEl.hidden = true;
+        } else {
+          if (cartEmptyEl) cartEmptyEl.hidden = true;
+          if (cartFooterEl) cartFooterEl.hidden = false;
+
+          cartItemsEl.innerHTML = cart.map(function (item, index) {
+            return (
+              '<article class="cart-item">' +
+                '<div class="cart-item-top">' +
+                  '<div>' +
+                    '<h3 class="cart-item-name">' + escapeHTML(item.name) + '</h3>' +
+                    (item.meta ? '<p class="cart-item-meta">' + escapeHTML(item.meta) + '</p>' : '') +
+                  '</div>' +
+                  '<span class="cart-item-total">' + formatBRL(item.price * item.qty) + '</span>' +
+                '</div>' +
+                '<div class="cart-item-bottom">' +
+                  '<div class="qty-stepper">' +
+                    '<button type="button" data-cart-action="dec" data-index="' + index + '" aria-label="Diminuir quantidade"' + (item.qty <= 1 ? ' disabled' : '') + '>−</button>' +
+                    '<span class="qty-value" aria-live="polite">' + item.qty + '</span>' +
+                    '<button type="button" data-cart-action="inc" data-index="' + index + '" aria-label="Aumentar quantidade">+</button>' +
+                  '</div>' +
+                  '<button type="button" class="cart-item-remove" data-cart-action="remove" data-index="' + index + '">Remover</button>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join('');
+        }
+
+        if (cartTotalEl) cartTotalEl.textContent = formatBRL(totals.price);
+        updateCartBadge(true);
+      }
+
+      function escapeHTML(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function addToCart(product) {
+        if (!product || !product.name || !(product.price > 0)) {
+          showCartToast('Não foi possível adicionar este item. Tente novamente.');
+          return;
+        }
+        const existing = cart.find(function (item) { return item.name === product.name; });
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.push({ name: product.name, price: product.price, meta: product.meta || '', qty: 1 });
+        }
+        saveCart();
+        renderCart();
+        showCartToast('“' + product.name + '” foi adicionado ao carrinho 🍪');
+      }
+
+      function openCart() {
+        if (!cartDrawer) return;
+        renderCart();
+        cartDrawer.classList.add('open');
+        if (cartBackdrop) cartBackdrop.classList.add('open');
+        document.body.classList.add('no-scroll');
+        const closeBtn = document.getElementById('closeCartDrawer');
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeCart() {
+        if (!cartDrawer) return;
+        cartDrawer.classList.remove('open');
+        if (cartBackdrop) cartBackdrop.classList.remove('open');
+        document.body.classList.remove('no-scroll');
+      }
+
+      if (cartItemsEl) {
+        cartItemsEl.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-cart-action]');
+          if (!btn) return;
+          const index = Number(btn.getAttribute('data-index'));
+          const item = cart[index];
+          if (!item) return;
+
+          const action = btn.getAttribute('data-cart-action');
+          if (action === 'inc') {
+            item.qty += 1;
+          } else if (action === 'dec') {
+            item.qty = Math.max(1, item.qty - 1);
+          } else if (action === 'remove') {
+            cart.splice(index, 1);
+          }
+          saveCart();
+          renderCart();
+        });
+      }
+
+      document.querySelectorAll('.js-open-cart').forEach(function (btn) {
+        btn.addEventListener('click', openCart);
+      });
+
+      document.querySelectorAll('.js-open-order').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          addToCart(resolveProduct(btn));
+        });
+      });
+
+      const closeCartDrawerBtn = document.getElementById('closeCartDrawer');
+      if (closeCartDrawerBtn) closeCartDrawerBtn.addEventListener('click', closeCart);
+      if (cartBackdrop) cartBackdrop.addEventListener('click', closeCart);
+
+      const cartEmptyCta = document.getElementById('cartEmptyCta');
+      if (cartEmptyCta) {
+        cartEmptyCta.addEventListener('click', function () {
+          closeCart();
+          const section = document.getElementById('nossos-biscoitos');
+          if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      const cartContinueBtn = document.getElementById('cartContinueBtn');
+      if (cartContinueBtn) cartContinueBtn.addEventListener('click', closeCart);
+
+      /* ----------------------------------------------------------------------
+         Modal de Encomenda / Checkout (abre WhatsApp com o carrinho completo)
          ---------------------------------------------------------------------- */
       const orderModal = document.getElementById('orderModal');
       const closeOrderModal = document.getElementById('closeOrderModal');
       const orderProduct = document.getElementById('orderProduct');
+      const orderProductField = document.getElementById('orderProductField');
+      const orderQtyField = document.getElementById('orderQtyField');
       const orderForm = document.getElementById('orderForm');
+      const checkoutSummary = document.getElementById('checkoutSummary');
 
-      function openModal(itemName) {
-        if (itemName && orderProduct) {
-          const match = Array.from(orderProduct.options).find(function (opt) {
-            return opt.value.indexOf(itemName.split(' (')[0]) !== -1;
-          });
-          if (match) {
-            orderProduct.value = match.value;
-          }
-        }
+      function openModal() {
+        if (!orderModal) return;
         orderModal.classList.add('open');
-        document.getElementById('orderName').focus();
+        const nameInput = document.getElementById('orderName');
+        if (nameInput) nameInput.focus();
       }
 
       function closeModal() {
+        if (!orderModal) return;
         orderModal.classList.remove('open');
       }
 
-      document.querySelectorAll('.js-open-order').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          openModal(btn.getAttribute('data-item'));
-        });
-      });
+      function openCheckout() {
+        if (!cart.length) return;
+        const totals = cartTotals();
+
+        if (checkoutSummary) {
+          checkoutSummary.hidden = false;
+          checkoutSummary.innerHTML =
+            cart.map(function (item) {
+              return (
+                '<div class="checkout-summary-item">' +
+                  '<span>' + item.qty + '× ' + escapeHTML(item.name) + '</span>' +
+                  '<span>' + formatBRL(item.price * item.qty) + '</span>' +
+                '</div>'
+              );
+            }).join('') +
+            '<div class="checkout-summary-total"><span>Total estimado</span><span>' + formatBRL(totals.price) + '</span></div>';
+        }
+
+        if (orderProductField) orderProductField.hidden = true;
+        if (orderQtyField) orderQtyField.hidden = true;
+
+        closeCart();
+        openModal();
+      }
+
+      const cartCheckoutBtn = document.getElementById('cartCheckoutBtn');
+      if (cartCheckoutBtn) cartCheckoutBtn.addEventListener('click', openCheckout);
 
       if (closeOrderModal) {
         closeOrderModal.addEventListener('click', closeModal);
@@ -3329,8 +4069,12 @@
       }
 
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && orderModal.classList.contains('open')) {
+        if (e.key !== 'Escape') return;
+        if (orderModal && orderModal.classList.contains('open')) {
           closeModal();
+        }
+        if (cartDrawer && cartDrawer.classList.contains('open')) {
+          closeCart();
         }
       });
 
@@ -3338,18 +4082,57 @@
         orderForm.addEventListener('submit', function (e) {
           e.preventDefault();
           const name = document.getElementById('orderName').value.trim();
-          const product = orderProduct.value;
-          const qty = document.getElementById('orderQty').value;
           const note = document.getElementById('orderNote').value.trim();
+          let message;
 
-          let message = `Olá Doce Verão! Me chamo ${name} e gostaria de encomendar ${qty}x ${product}.`;
-          if (note) {
-            message += ` Recado para o cartão: "${note}"`;
+          if (cart.length) {
+            const totals = cartTotals();
+            const lines = cart.map(function (item) {
+              return '• ' + item.qty + '× ' + item.name + ' — ' + formatBRL(item.price * item.qty);
+            }).join('\n');
+
+            message = 'Olá Doce Verão! Me chamo ' + name + ' e gostaria de encomendar:\n' + lines +
+              '\n\nTotal estimado: ' + formatBRL(totals.price) + '.';
+          } else {
+            const product = orderProduct ? orderProduct.value : '';
+            const qty = document.getElementById('orderQty').value;
+            message = 'Olá Doce Verão! Me chamo ' + name + ' e gostaria de encomendar ' + qty + 'x ' + product + '.';
           }
 
-          const url = `https://wa.me/5551999990000?text=${encodeURIComponent(message)}`;
+          if (note) {
+            message += '\nRecado para o cartão: "' + note + '"';
+          }
+
+          const url = 'https://wa.me/5551999990000?text=' + encodeURIComponent(message);
           window.open(url, '_blank', 'noopener,noreferrer');
+
+          const hadItems = cart.length > 0;
+          cart = [];
+          saveCart();
+          renderCart();
+          if (checkoutSummary) {
+            checkoutSummary.hidden = true;
+            checkoutSummary.innerHTML = '';
+          }
+          if (orderProductField) orderProductField.hidden = false;
+          if (orderQtyField) orderQtyField.hidden = false;
           closeModal();
+          if (hadItems) {
+            showCartToast('Encomenda enviada! Obrigada pelo carinho 💛');
+          }
+        });
+      }
+
+      renderCart();
+
+      const storyVideo = document.getElementById('storyVideo');
+      if (storyVideo) {
+        storyVideo.playbackRate = 0.6;
+        storyVideo.addEventListener('ended', () => {
+          setTimeout(() => {
+            storyVideo.currentTime = 0;
+            storyVideo.play().catch(() => {});
+          }, 5000);
         });
       }
     })();
